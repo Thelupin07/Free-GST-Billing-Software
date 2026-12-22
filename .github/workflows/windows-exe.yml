@@ -20,15 +20,28 @@ jobs:
       - name: Install dependencies
         run: npm ci || npm install
 
-      - name: Download WebView2 SDK
+      - name: Download WebView2 SDK & Bootstrapper
         shell: pwsh
         run: |
-          $dir = ".installer-cache\webview2-sdk\pkg"
-          New-Item -ItemType Directory -Force -Path $dir | Out-Null
-          $zip = "$dir\webview2.zip"
+          # 1. WebView2 SDK
+          $sdkDir = ".installer-cache\webview2-sdk\pkg"
+          New-Item -ItemType Directory -Force -Path $sdkDir | Out-Null
+          $zip = "$sdkDir\webview2.zip"
           Invoke-WebRequest -Uri "https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/1.0.4258.31" -OutFile $zip
-          Expand-Archive -Path $zip -DestinationPath $dir -Force
+          Expand-Archive -Path $zip -DestinationPath $sdkDir -Force
           Remove-Item $zip
+
+          # 2. WebView2 Bootstrapper
+          $bootDir = ".installer-cache\webview2-bootstrapper"
+          New-Item -ItemType Directory -Force -Path $bootDir | Out-Null
+          Invoke-WebRequest -Uri "https://go.microsoft.com/fwlink/p/?LinkId=2124703" -OutFile "$bootDir\MicrosoftEdgeWebview2Setup.exe"
+
+      - name: Ensure Inno Setup is installed
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc.exe -ErrorAction SilentlyContinue) -and -not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
 
       - name: Build Windows Installer (.exe)
         run: node scripts/build-installer.mjs
