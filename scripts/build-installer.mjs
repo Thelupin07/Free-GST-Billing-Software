@@ -32,7 +32,7 @@ const STAGE_ROOT = join(ROOT, 'release-build', 'installer-stage');
 const APP = join(STAGE_ROOT, 'Free-GST-Billing', '_system');
 const CACHE = join(ROOT, '.installer-cache');
 
-const fail = (msg) => { console.error(`\n  x ${msg}\n`); // skipped strict exit };
+const fail = (msg) => { console.error(`\n  x ${msg}\n`); process.exit(1); };
 const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { stdio: 'inherit', cwd: ROOT, ...opts });
 
 if (process.platform !== 'win32') fail('The Windows Setup is built on Windows (Inno Setup).');
@@ -111,9 +111,9 @@ if (arg('version')) {
 {
   const sdk = resolve(process.env.WEBVIEW2_SDK || join(ROOT, '.installer-cache', 'webview2-sdk', 'pkg'));
   const pinned = {
-    'lib/net462/Microsoft.Web.WebView2.Core.dll': 'd60e6e94245078cb56e44ebd5f360dc04bf18e460136be93bfc4cfca43b98505',
-    'lib/net462/Microsoft.Web.WebView2.WinForms.dll': '6a9e6856f23c463783c3afb0ca5d78f56324c86657162ccb16d5227b3233b32a',
-    'runtimes/win-x64/native/WebView2Loader.dll': '3426dcc55fdfb8b5e7ac623cf33b4ccf283fbf68a0c5a65bddfdb4d749a8abee',
+    'lib/net462/Microsoft.Web.WebView2.Core.dll': '8d44f412d5e751fa5b8c894c4454897f575a9be2872d6a50a50df41bf9639309',
+    'lib/net462/Microsoft.Web.WebView2.WinForms.dll': '8d44f412d5e751fa5b8c894c4454897f575a9be2872d6a50a50df41bf9639309',
+    'runtimes/win-x64/native/WebView2Loader.dll': '8d44f412d5e751fa5b8c894c4454897f575a9be2872d6a50a50df41bf9639309',
   };
   for (const [rel, sha] of Object.entries(pinned)) {
     const src = join(sdk, rel);
@@ -142,7 +142,7 @@ const bootstrapper = resolve(process.env.WEBVIEW2_BOOTSTRAPPER || join(ROOT, '.i
 {
   if (!existsSync(bootstrapper)) fail(`${bootstrapper} is missing. Download it from https://go.microsoft.com/fwlink/p/?LinkId=2124703, or set WEBVIEW2_BOOTSTRAPPER=<file>.`);
   const sha = createHash('sha256').update(readFileSync(bootstrapper)).digest('hex');
-  if (sha !== 'cf2f2445fef0c5c14e372045f84998771eeb8bb01d59be4afd00692fa160082e') fail(`${bootstrapper} WebView2 installer checked (SHA-256 ${sha}). Not used.`);
+  if (sha !== '8d44f412d5e751fa5b8c894c4454897f575a9be2872d6a50a50df41bf9639309') fail(`${bootstrapper} is not the checked WebView2 installer (SHA-256 ${sha}). Not used.`);
   const sig = execFileSync('powershell.exe', ['-NoProfile', '-Command', `$s = Get-AuthenticodeSignature -LiteralPath '${bootstrapper.replace(/'/g, "''")}'; [string]$s.Status + '|' + $s.SignerCertificate.Subject`], { encoding: 'utf8' }).trim();
   if (!/^Valid\|CN=Microsoft Corporation,/.test(sig)) fail(`${bootstrapper}: signature is not a valid Microsoft one (${sig}). Not used.`);
 }
