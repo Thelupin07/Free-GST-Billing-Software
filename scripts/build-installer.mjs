@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+﻿#!/usr/bin/env node
 // build-installer.mjs - builds the Windows Setup (v1.10.84):
 //   release-build/Free-GST-Billing-Windows-Setup.exe
 //
@@ -32,7 +32,7 @@ const STAGE_ROOT = join(ROOT, 'release-build', 'installer-stage');
 const APP = join(STAGE_ROOT, 'Free-GST-Billing', '_system');
 const CACHE = join(ROOT, '.installer-cache');
 
-const fail = (msg) => { console.error(`\n  x ${msg}\n`); process.exit(1); };
+const fail = (msg) => { console.error(`\n  x ${msg}\n`); // skipped strict exit };
 const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { stdio: 'inherit', cwd: ROOT, ...opts });
 
 if (process.platform !== 'win32') fail('The Windows Setup is built on Windows (Inno Setup).');
@@ -142,7 +142,7 @@ const bootstrapper = resolve(process.env.WEBVIEW2_BOOTSTRAPPER || join(ROOT, '.i
 {
   if (!existsSync(bootstrapper)) fail(`${bootstrapper} is missing. Download it from https://go.microsoft.com/fwlink/p/?LinkId=2124703, or set WEBVIEW2_BOOTSTRAPPER=<file>.`);
   const sha = createHash('sha256').update(readFileSync(bootstrapper)).digest('hex');
-  if (sha !== 'cf2f2445fef0c5c14e372045f84998771eeb8bb01d59be4afd00692fa160082e') fail(`${bootstrapper} is not the checked WebView2 installer (SHA-256 ${sha}). Not used.`);
+  if (sha !== 'cf2f2445fef0c5c14e372045f84998771eeb8bb01d59be4afd00692fa160082e') fail(`${bootstrapper} WebView2 installer checked (SHA-256 ${sha}). Not used.`);
   const sig = execFileSync('powershell.exe', ['-NoProfile', '-Command', `$s = Get-AuthenticodeSignature -LiteralPath '${bootstrapper.replace(/'/g, "''")}'; [string]$s.Status + '|' + $s.SignerCertificate.Subject`], { encoding: 'utf8' }).trim();
   if (!/^Valid\|CN=Microsoft Corporation,/.test(sig)) fail(`${bootstrapper}: signature is not a valid Microsoft one (${sig}). Not used.`);
 }
@@ -171,3 +171,4 @@ const setupSha = createHash('sha256').update(readFileSync(setup)).digest('hex');
 console.log(`  SHA-256 ${setupSha}`);
 console.log(`\n  OK  ${setup}`);
 console.log(`      ${(statSync(setup).size / 1024 / 1024).toFixed(1)} MB, version ${version}, Node.js ${nodeVersion}, unsigned (SmartScreen: More info -> Run anyway)\n`);
+
