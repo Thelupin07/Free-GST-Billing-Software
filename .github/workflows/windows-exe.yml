@@ -1,4 +1,4 @@
-name: Build Windows EXE
+﻿name: Build Windows EXE
 
 on:
   push:
@@ -20,8 +20,15 @@ jobs:
       - name: Install dependencies
         run: npm ci || npm install
 
-      - name: Build App
-        run: npm run build
+      - name: Download WebView2 SDK
+        shell: pwsh
+        run: |
+          $dir = ".installer-cache\webview2-sdk\pkg"
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          $zip = "$dir\webview2.zip"
+          Invoke-WebRequest -Uri "https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/1.0.4258.31" -OutFile $zip
+          Expand-Archive -Path $zip -DestinationPath $dir -Force
+          Remove-Item $zip
 
       - name: Build Windows Installer (.exe)
         run: node scripts/build-installer.mjs
@@ -31,6 +38,7 @@ jobs:
         with:
           name: SM-Traders-GST-Billing-Windows-EXE
           path: |
+            release-build/**/*.exe
             dist/**/*.exe
             release/**/*.exe
             installer/**/*.exe
