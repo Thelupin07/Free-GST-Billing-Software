@@ -1,8 +1,6 @@
 ﻿name: Build Windows EXE
 
 on:
-  push:
-    branches: [ main ]
   workflow_dispatch:
 
 jobs:
@@ -56,3 +54,4 @@ jobs:
             release/**/*.exe
             installer/**/*.exe
           if-no-files-found: warn
+
